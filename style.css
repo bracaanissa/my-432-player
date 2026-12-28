@@ -1,0 +1,196 @@
+/* These three lines let the aura colors fade smoothly between songs */
+@property --c1 { syntax: "<color>"; inherits: true; initial-value: #7a5cff; }
+@property --c2 { syntax: "<color>"; inherits: true; initial-value: #19c3b2; }
+@property --c3 { syntax: "<color>"; inherits: true; initial-value: #ff6f9f; }
+
+/* Main colors. The song colors are in app.js, section 3 */
+:root {
+  --background: #08070d;
+  --text: #f4f1fa;
+  --muted: #b3adc2;
+  --line: rgb(255 255 255 / 0.09);
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--background); color-scheme: dark; }
+
+body {
+  margin: 0 auto;
+  max-width: 640px;
+  min-height: 100vh;
+  padding: calc(18px + env(safe-area-inset-top)) 20px 240px; /* bottom space for the player */
+  color: var(--text);
+  font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  transition: --c1 2.5s ease, --c2 2.5s ease, --c3 2.5s ease;
+}
+
+button, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; }
+button:focus-visible, input:focus-visible, .add-button:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* ---------- Background aura ---------- */
+.aura { position: fixed; inset: 0; z-index: -1; overflow: hidden; opacity: 0.34; }
+.aura i {
+  position: absolute;
+  width: 130vmax;
+  height: 130vmax;
+  border-radius: 50%;
+  animation: drift 40s ease-in-out infinite alternate;
+}
+.aura i:nth-child(1) { top: -75vmax; left: -75vmax; background: radial-gradient(circle, var(--c1), transparent 65%); }
+.aura i:nth-child(2) { top: -55vmax; right: -85vmax; background: radial-gradient(circle, var(--c2), transparent 62%); animation-duration: 52s; }
+.aura i:nth-child(3) { bottom: -95vmax; left: -30vmax; background: radial-gradient(circle, var(--c3), transparent 62%); animation-duration: 46s; }
+
+@keyframes drift { to { transform: translate(7vmax, 5vmax); } }
+
+/* ---------- Top ---------- */
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: 20px; font-weight: 500; }
+
+.add-button {
+  position: relative;
+  padding: 12px 18px;
+  border-radius: 99px;
+  background: var(--text);
+  color: #14111d;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.add-button input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+/* ---------- The soul: three colors blending in one circle ---------- */
+.soul {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 6px auto 14px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--c1);
+  /* Fades the edge so it melts into the background */
+  -webkit-mask-image: radial-gradient(closest-side, #000 42%, transparent);
+  mask-image: radial-gradient(closest-side, #000 42%, transparent);
+  animation: breathe 9s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.soul i {
+  position: absolute;
+  inset: -35%;
+  animation: turn 24s linear infinite;
+  animation-play-state: paused;
+}
+.soul i:nth-child(1) { background: radial-gradient(circle at 30% 34%, var(--c2), transparent 48%); }
+.soul i:nth-child(2) { background: radial-gradient(circle at 68% 66%, var(--c3), transparent 46%); animation-duration: 33s; animation-direction: reverse; }
+.soul i:nth-child(3) { background: radial-gradient(circle at 56% 32%, rgb(255 255 255 / 0.55), transparent 26%); animation-duration: 41s; }
+
+/* It only moves while music plays */
+.is-playing .soul, .is-playing .soul i { animation-play-state: running; }
+
+@keyframes breathe { 50% { transform: scale(1.06); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+/* ---------- Song list ---------- */
+#search {
+  width: 100%;
+  padding: 13px 18px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.06);
+}
+#search::placeholder { color: var(--muted); opacity: 1; }
+
+#message { margin: 16px 0 0; color: var(--muted); text-align: center; }
+#message:empty { display: none; }
+
+#song-list { margin: 10px 0 0; padding: 0; list-style: none; }
+#song-list li { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+
+.song-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.song-title span { min-width: 0; }
+
+/* Each song's own small aura */
+.song-title::before {
+  content: "";
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 28%, var(--s2), transparent 62%),
+    radial-gradient(circle at 76% 74%, var(--s3), transparent 62%),
+    var(--s1);
+}
+.playing .song-title { font-weight: 600; }
+.playing .song-title::before { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--text); }
+
+.shift {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.shift[aria-pressed="true"] { background: rgb(255 255 255 / 0.14); color: var(--text); }
+
+.remove { width: 44px; height: 44px; padding: 0; color: var(--muted); font-size: 22px; line-height: 1; }
+
+/* ---------- Player ---------- */
+footer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: rgb(17 14 27 / 0.86);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+#now-playing { margin: 0 0 8px; overflow: hidden; font-weight: 600; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+
+#seek {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+#seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--text); }
+#seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--text); }
+
+.times { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.controls { display: flex; align-items: center; justify-content: center; gap: 26px; }
+.controls button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; }
+.controls svg { width: 26px; height: 26px; fill: currentColor; }
+.controls .main-button { width: 64px; height: 64px; background: var(--text); color: #14111d; }
+.icon-pause, .is-playing .icon-play { display: none; }
+.is-playing .icon-pause { display: block; }
+
+/* For people who turn off animations on their device */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition: none !important; }
+}
