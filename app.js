@@ -239,6 +239,43 @@ seek.addEventListener("input", () => {
   }
 });
 
+// ---------- Volume ----------
+// iPhones and iPads only allow volume changes with the side buttons,
+// so the slider stays hidden there.
+const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function showVolume() {
+  const level = audio.muted ? 0 : Math.round(audio.volume * 100);
+  $("volume").value = level;
+  $("volume").style.setProperty("--level", `${level}%`);
+  $("mute").setAttribute("aria-pressed", String(level === 0));
+}
+
+if (!isAppleMobile) {
+  $("volume-row").hidden = false;
+  try {
+    const saved = localStorage.getItem("volume"); // remembered from last time
+    if (saved !== null) audio.volume = Math.min(1, Math.max(0, Number(saved) || 0));
+  } catch { /* storage is blocked, so start at full volume */ }
+
+  $("volume").addEventListener("input", () => {
+    audio.muted = false;
+    audio.volume = $("volume").value / 100;
+    try { localStorage.setItem("volume", audio.volume); } catch { /* not saved */ }
+  });
+  $("mute").addEventListener("click", () => {
+    if (audio.volume === 0) {
+      audio.muted = false;
+      audio.volume = 0.5;
+    } else {
+      audio.muted = !audio.muted;
+    }
+  });
+  audio.addEventListener("volumechange", showVolume);
+  showVolume();
+}
+
 // ---------- 7. Start the app ----------
 async function start() {
   try {

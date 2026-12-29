@@ -19,7 +19,7 @@ body {
   margin: 0 auto;
   max-width: 640px;
   min-height: 100vh;
-  padding: calc(18px + env(safe-area-inset-top)) 20px 240px; /* bottom space for the player */
+  padding: calc(18px + env(safe-area-inset-top)) 20px 290px; /* bottom space for the player */
   color: var(--text);
   font-family: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   transition: --c1 2.5s ease, --c2 2.5s ease, --c3 2.5s ease;
@@ -187,8 +187,85 @@ footer {
 .controls button { display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border-radius: 50%; }
 .controls svg { width: 26px; height: 26px; fill: currentColor; }
 .controls .main-button { width: 64px; height: 64px; background: var(--text); color: #14111d; }
+/* ---------- Volume ---------- */
+.volume { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 4px; }
+.volume button { width: 44px; height: 44px; padding: 10px; color: var(--muted); }
+.volume svg { display: block; width: 24px; height: 24px; fill: currentColor; }
+.volume .waves, .volume .cross { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.volume .cross, .volume [aria-pressed="true"] .waves { display: none; }
+.volume [aria-pressed="true"] .cross { display: block; }
+#volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 180px;
+  height: 28px;
+  margin: 0;
+  background: linear-gradient(90deg, var(--text) var(--level, 100%), rgb(255 255 255 / 0.2) 0) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+#volume::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text); }
+#volume::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--text); }
+
 .icon-pause, .is-playing .icon-play { display: none; }
 .is-playing .icon-pause { display: block; }
+
+/* ---------- Copying songs between devices ---------- */
+[hidden] { display: none !important; }
+
+#open-transfer {
+  display: block;
+  min-height: 44px;
+  margin: 6px auto 0;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 5px;
+}
+
+dialog {
+  width: min(400px, calc(100% - 32px));
+  padding: 26px 22px 14px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: #14111f;
+  color: var(--text);
+  text-align: center;
+}
+dialog::backdrop { background: rgb(4 3 8 / 0.75); }
+dialog h2 { margin: 0 0 18px; font-size: 22px; font-weight: 600; }
+dialog p { color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+dialog b { color: var(--text); font-weight: 600; }
+
+.big-button {
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 10px;
+  border-radius: 99px;
+  background: var(--text);
+  color: #14111d;
+  font-weight: 600;
+}
+.big-button.quiet { background: rgb(255 255 255 / 0.1); color: var(--text); }
+
+#code { margin: 14px 0; color: var(--text); font-size: 42px; font-weight: 600; letter-spacing: 0.12em; user-select: all; }
+#code-form label { color: var(--muted); }
+#code-input {
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.06);
+  font-size: 28px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+#transfer-bar { width: 100%; accent-color: var(--c2); }
+#transfer-status { min-height: 1.5em; margin: 12px 0 6px; color: var(--text); }
+#close-transfer { min-height: 44px; padding: 0 20px; color: var(--muted); }
 
 /* For people who turn off animations on their device */
 @media (prefers-reduced-motion: reduce) {

@@ -27,6 +27,7 @@
 
   <main>
     <input type="search" id="search" placeholder="Search your songs" aria-label="Search your songs">
+    <button id="open-transfer">Copy songs between devices</button>
     <p id="message" role="status"></p>
     <ul id="song-list"></ul>
   </main>
@@ -47,9 +48,47 @@
         <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>
       </button>
     </div>
+    <div class="volume" id="volume-row" hidden>
+      <button id="mute" aria-label="Mute" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      </button>
+      <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume">
+    </div>
     <audio id="audio"></audio>
   </footer>
 
+  <dialog id="transfer" aria-labelledby="transfer-title">
+    <h2 id="transfer-title">Copy songs</h2>
+
+    <div id="step-choose">
+      <button id="start-send" class="big-button">Send from this device</button>
+      <button id="start-get" class="big-button quiet">Get songs on this device</button>
+    </div>
+
+    <div id="step-send" hidden>
+      <p>On your other device, open this app, tap <b>Copy songs between devices</b>, then <b>Get songs on this device</b>, and type:</p>
+      <p id="code"></p>
+    </div>
+
+    <div id="step-get" hidden>
+      <form id="code-form">
+        <label for="code-input">Type the code from your other device</label>
+        <input id="code-input" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="big-button">Get songs</button>
+      </form>
+    </div>
+
+    <div id="step-progress" hidden>
+      <progress id="transfer-bar" aria-label="Songs copied"></progress>
+      <p>Keep this app open on both devices.</p>
+    </div>
+
+    <p id="transfer-status" role="status"></p>
+    <button id="close-transfer">Close</button>
+  </dialog>
+
   <script src="app.js"></script>
+  <script src="peerjs.min.js"></script>
+  <script src="transfer.js"></script>
 </body>
 </html>
