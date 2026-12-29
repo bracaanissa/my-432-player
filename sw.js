@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the phone so it opens without internet.
 // Your songs are not stored here. They live in IndexedDB (see app.js).
 const CACHE = "my-432-player-v1";
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "index.html", "style.css", "app.js", "transfer.js", "peerjs.min.js", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
